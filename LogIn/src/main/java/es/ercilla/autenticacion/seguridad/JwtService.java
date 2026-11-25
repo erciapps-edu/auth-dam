@@ -30,6 +30,7 @@ public class JwtService {
                 .subject(usuario)
                 .claim("rol", rol)
                 .claim("csrf", csrf)
+                .claim("aud", "powersync")
                 .issuedAt(Date.from(ahora))
                 .expiration(Date.from(ahora.plusSeconds(DURACION_SEGUNDOS)))
                 .signWith(clave, Jwts.SIG.HS256)
