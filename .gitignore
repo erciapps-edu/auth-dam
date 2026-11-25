@@ -1,0 +1,10 @@
+# No publicar secretos / wallet Oracle
+.env
+*.env
+*.p12
+*.sso
+*.jks
+*.key
+Wallet_*.zip
+wallet/
+**/target/

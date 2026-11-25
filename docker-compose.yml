@@ -1,0 +1,75 @@
+# Stack preparado para Portainer -> Git Repository (Docker Standalone)
+# NO necesita montar la carpeta del proyecto en el host.
+services:
+  # 1. Descarga los fuentes desde un repositorio Git público
+  auth-source:
+    image: alpine/git:latest
+    restart: "no"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        rm -rf /repo/source
+        git clone --depth 1 --branch "$$GIT_BRANCH" "$$GIT_REPO_URL" /repo/source
+    environment:
+      GIT_REPO_URL: ${GIT_REPO_URL}
+      GIT_BRANCH: ${GIT_BRANCH:-main}
+    volumes:
+      - auth-source:/repo
+
+  # 2. Compila el WAR sin construir una imagen Docker
+  auth-build:
+    image: maven:3.9-eclipse-temurin-21
+    restart: "no"
+    depends_on:
+      auth-source:
+        condition: service_completed_successfully
+    working_dir: /repo/source/LogIn
+    volumes:
+      - auth-source:/repo:ro
+      - auth-maven-cache:/root/.m2
+      - auth-war:/war
+    command:
+      - sh
+      - -ec
+      - |
+        mvn -B -DskipTests package
+        cp target/AutenticacionJWTOracle.war /war/ROOT.war
+
+  # 3. Ejecuta la web de autenticación Java
+  auth:
+    image: tomcat:10.1-jdk21-temurin
+    restart: unless-stopped
+    depends_on:
+      auth-build:
+        condition: service_completed_successfully
+    ports:
+      # Cambia AUTH_PORT por un puerto libre
+      - "${AUTH_PORT:-11090}:8080"
+    environment:
+      ORACLE_JDBC_URL: ${ORACLE_JDBC_URL}
+      ORACLE_DB_USER: ${ORACLE_DB_USER}
+      ORACLE_DB_PASSWORD: ${ORACLE_DB_PASSWORD}
+      JWT_SECRET_BASE64: ${JWT_SECRET_BASE64}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-}
+      # Si Oracle exige wallet (mTLS), pegar el ZIP codificado en Base64.
+      # Para TLS sin wallet, dejarlo vacío y usar una URL JDBC TLS válida.
+      ORACLE_WALLET_ZIP_BASE64: ${ORACLE_WALLET_ZIP_BASE64:-}
+    volumes:
+      - auth-war:/war:ro
+    command:
+      - sh
+      - -ec
+      - |
+        if [ -n "$$ORACLE_WALLET_ZIP_BASE64" ]; then
+          mkdir -p /wallet
+          printf '%s' "$$ORACLE_WALLET_ZIP_BASE64" | base64 -d > /tmp/wallet.zip
+          cd /wallet
+          jar xf /tmp/wallet.zip
+        fi
+        cp /war/ROOT.war /usr/local/tomcat/webapps/ROOT.war
+        exec catalina.sh run
+
+volumes:
+  auth-source:
+  auth-war:
+  auth-maven-cache:
