@@ -22,7 +22,7 @@ public final class Cookies {
         cookie.setSecure(req.isSecure()); // En producción: HTTPS obligatorio
         cookie.setPath(req.getContextPath().isEmpty() ? "/" : req.getContextPath());
         cookie.setMaxAge(segundos);
-        cookie.setAttribute("SameSite", "Strict");
+        cookie.setAttribute("SameSite", "Lax");
         resp.addCookie(cookie);
     }
 

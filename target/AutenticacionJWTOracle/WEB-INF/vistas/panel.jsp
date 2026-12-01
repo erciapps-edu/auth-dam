@@ -18,6 +18,10 @@
 	<form method="post" action="${pageContext.request.contextPath}/logout">
 		<input type="hidden" name="csrf" value="<c:out value='${csrf}' />">
 		<button type="submit">Cerrar sesión</button>
+
 	</form>
+	<a href="http://localhost:7891/retorno/">
+		Volver a la aplicación
+	</a>
 </body>
 </html>

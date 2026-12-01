@@ -8,6 +8,9 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "USUARIOS")
 public class Usuario {
+	@Column(name = "GOOGLE_ID", length = 255, unique = true)
+	private String googleId;
+
 	@Id
 	@Column(name = "USUARIO", length = 80, nullable = false)
 	private String usuario;
@@ -50,6 +53,14 @@ public class Usuario {
 
 	public void setRol(String rol) {
 		this.rol = rol;
+	}
+
+	public String getGoogleId() {
+		return googleId;
+	}
+
+	public void setGoogleId(String googleId) {
+		this.googleId = googleId;
 	}
 
 }

@@ -4,6 +4,8 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+	<script src="https://accounts.google.com/gsi/client"
+			async defer></script>
 <title>Identificación</title>
 </head>
 <body>
@@ -23,7 +25,22 @@
 				id="password" name="password" autocomplete="current-password"
 				required>
 		</p>
+
 		<button type="submit">Entrar</button>
 	</form>
+	<div id="g_id_onload"
+		 data-client_id="${googleClientId}"
+		 data-login_uri="http://localhost:8081${pageContext.request.contextPath}/google"
+		 data-ux_mode="redirect"
+		 data-auto_prompt="false">
+	</div>
+
+	<div class="g_id_signin"
+		 data-type="standard"
+		 data-size="large"
+		 data-theme="outline"
+		 data-text="continue_with"
+		 data-shape="rectangular">
+	</div>
 </body>
 </html>

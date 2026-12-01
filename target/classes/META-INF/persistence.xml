@@ -3,14 +3,26 @@
              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
              xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
              version="3.0">
+
     <persistence-unit name="aplicacionPU" transaction-type="RESOURCE_LOCAL">
+
         <class>es.ercilla.persistencia.modelo.Usuario</class>
+
         <properties>
-            <!-- URL, usuario y contraseña se reciben de Portainer en JpaUtil -->
-            <property name="jakarta.persistence.jdbc.driver" value="oracle.jdbc.OracleDriver" />
-            <property name="hibernate.dialect" value="org.hibernate.dialect.OracleDialect" />
-            <property name="hibernate.hbm2ddl.auto" value="update" />
-            <property name="hibernate.show_sql" value="false" />
+            <!-- Conexión Oracle -->
+            <property name="jakarta.persistence.jdbc.driver" value="oracle.jdbc.OracleDriver"/>
+            <property name="hibernate.dialect" value="org.hibernate.dialect.OracleDialect"/>
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+            <property name="hibernate.show_sql" value="false"/>
+
+            <!-- HikariCP -->
+            <property name="hibernate.connection.provider_class" value="org.hibernate.hikaricp.internal.HikariCPConnectionProvider"/>
+            <property name="hibernate.hikari.minimumIdle" value="1"/>
+            <property name="hibernate.hikari.maximumPoolSize" value="5"/>
+            <property name="hibernate.hikari.idleTimeout" value="120000"/>
+            <property name="hibernate.hikari.maxLifetime" value="600000"/>
+            <property name="hibernate.hikari.connectionTimeout" value="10000"/>
+            <property name="hibernate.hikari.validationTimeout" value="5000"/>
         </properties>
     </persistence-unit>
 </persistence>

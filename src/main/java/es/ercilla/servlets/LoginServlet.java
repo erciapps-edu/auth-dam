@@ -19,8 +19,15 @@ public class LoginServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 
 	@Override
-	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		req.getRequestDispatcher("/WEB-INF/vistas/login.jsp").forward(req, resp);
+	protected void doGet(HttpServletRequest req,
+						 HttpServletResponse resp)
+			throws ServletException, IOException {
+
+		req.setAttribute("googleClientId",
+				System.getenv("GOOGLE_CLIENT_ID"));
+
+		req.getRequestDispatcher("/WEB-INF/vistas/login.jsp")
+				.forward(req, resp);
 	}
 
 	@Override
@@ -34,7 +41,10 @@ public class LoginServlet extends HttpServlet {
 		}
 		UsuarioDAO usuarioDAO = new UsuarioDAO();
 		Usuario usuario = usuarioDAO.buscar(nombre.trim());
-		if (usuario == null || !BCrypt.checkpw(password, usuario.getPassword())) {
+		if (usuario == null ||
+				usuario.getGoogleId() != null ||
+				!BCrypt.checkpw(password, usuario.getPassword())) {
+
 			error(req, resp);
 			return;
 		}
@@ -44,9 +54,17 @@ public class LoginServlet extends HttpServlet {
 		resp.sendRedirect(req.getContextPath() + "/panel");
 	}
 
-	private void error(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+	private void error(HttpServletRequest req, HttpServletResponse resp)
+			throws ServletException, IOException {
+
 		resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+
 		req.setAttribute("error", "Usuario o contraseña incorrectos");
-		req.getRequestDispatcher("/WEB-INF/vistas/login.jsp").forward(req, resp);
+
+		req.setAttribute("googleClientId",
+				System.getenv("GOOGLE_CLIENT_ID"));
+
+		req.getRequestDispatcher("/WEB-INF/vistas/login.jsp")
+				.forward(req, resp);
 	}
 }
